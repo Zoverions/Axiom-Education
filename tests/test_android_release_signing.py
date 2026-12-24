@@ -1,4 +1,10 @@
+import json
+import os
 from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from textwrap import dedent
 
 
 GRADLE_FILE = Path("android/app/build.gradle.kts")
@@ -34,6 +40,44 @@ def test_android_launch_verification_uses_bounded_process_start_evidence():
     assert 'if (( SECONDS >= launch_deadline ))' in workflow
     assert 'Application process did not start within 30 seconds' in workflow
     assert 'grep -F "Status: ok"' not in workflow
+
+
+def test_android_preview_evidence_is_strict_json():
+    workflow = WORKFLOW_FILE.read_text(encoding="utf-8")
+    step = workflow.split("name: Write exact-head Android development-preview evidence", 1)[1]
+    writer = dedent(step.split("python - <<'PY'\n", 1)[1].split("\n          PY\n", 1)[0])
+
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / "pubspec.yaml").write_text("version: 0.5.0-rc.1\n", encoding="utf-8")
+        apk = root / "build/app/outputs/flutter-apk/app-debug.apk"
+        apk.parent.mkdir(parents=True)
+        apk.write_bytes(b"abc")
+        subprocess.run(
+            [sys.executable, "-c", writer],
+            cwd=root,
+            env={
+                **os.environ,
+                "SOURCE_SHA": "1" * 40,
+                "GITHUB_SHA": "2" * 40,
+                "GITHUB_REPOSITORY": "example/education",
+                "GITHUB_WORKFLOW": "Android preview",
+                "GITHUB_RUN_ID": "123",
+                "GITHUB_RUN_ATTEMPT": "1",
+            },
+            check=True,
+        )
+        payload = apk.with_name("app-debug.evidence.json").read_text(encoding="utf-8")
+        try:
+            evidence = json.loads(payload)
+        except json.JSONDecodeError as error:
+            raise AssertionError("preview evidence must be one complete JSON document") from error
+    assert evidence["artifact"]["sha256"] == (
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+    assert evidence["source_sha"] == "1" * 40
+    assert evidence["workflow_sha"] == "2" * 40
+    assert evidence["release_ready"] is False
 
 
 def test_android_release_candidate_is_manual_exact_head_and_fail_closed():
