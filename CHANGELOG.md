@@ -4,7 +4,10 @@ All notable changes to Axiom Education are recorded here. The project is still
 in active pre-release development and does not yet make production-readiness
 claims.
 
-## Unreleased
+## 0.5.0-rc.1 (release candidate)
+
+Candidate metadata only. No signed artifact, install, upgrade or rollback,
+store publication, or production readiness is claimed by this entry.
 
 ### Added
 

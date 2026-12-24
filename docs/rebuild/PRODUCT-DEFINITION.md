@@ -1,7 +1,7 @@
 # Axiom Education Product Definition
 
 **Status:** Canonical rebuild definition  
-**Current build:** `0.5.0-dev.0`  
+**Current build:** `0.5.0-rc.1`  
 **Canonical branch:** `main`  
 **Repository rename target:** `Zoverions/Axiom-Education`  
 **Archived baseline:** `archive/ontarioedai-pre-axiom-2026-07-30`  

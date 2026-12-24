@@ -2,7 +2,7 @@
 
 Axiom Education is a local-first, lifelong education platform and education-domain layer for AXIOM-MESH. It is designed to support learning across age groups, jurisdictions, institutions, and life stages without making any one curriculum, grade band, school system, or delivery experience the product boundary.
 
-**Current rebuild:** `0.5.0-dev.0`  
+**Current rebuild:** `0.5.0-rc.1`  
 **Status:** active development; not production-ready  
 **Canonical repository:** `Zoverions/Axiom-Education`  
 **Canonical branch:** `main`  
