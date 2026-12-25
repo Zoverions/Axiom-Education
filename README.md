@@ -2,7 +2,7 @@
 
 Axiom Education is a local-first, lifelong education platform and education-domain layer for AXIOM-MESH. It is designed to support learning across age groups, jurisdictions, institutions, and life stages without making any one curriculum, grade band, school system, or delivery experience the product boundary.
 
-**Current rebuild:** `0.5.0-dev.0`  
+**Current rebuild:** `0.5.0-rc.1`  
 **Status:** active development; not production-ready  
 **Canonical repository:** `Zoverions/Axiom-Education`  
 **Canonical branch:** `main`  
@@ -117,7 +117,12 @@ next step after this preview. It requires an exact current `main` commit, an
 exact non-development version with a matching changelog heading, and all four
 authorized Android signing inputs. It keeps credentials in runner-temporary
 files, removes them after the build, verifies the signed APK with `apksigner`,
-and uploads only the APK, checksum, and non-secret evidence. Its evidence stays
+and uploads only the APK, checksum, and non-secret evidence. The evidence
+records the APK's observed signing-certificate SHA-256 fingerprint. This
+single-signer workflow rejects ambiguous or rotation-specific certificate
+reports. Match the observed fingerprint against the independently approved
+distribution certificate before treating it as proof of signer identity.
+Its evidence stays
 `release_ready: false` until the exact bytes also pass the separately reviewed
 install, upgrade or rollback, release-publication, and supported-platform gates.
 

@@ -125,7 +125,8 @@ jobs:
           test -n "$sdk_root"
           apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$apksigner"
-          "$apksigner" verify --verbose "$apk"
+          APK_SIGNER_REPORT="$(LC_ALL=C "$apksigner" verify --verbose --print-certs "$apk")"
+          export APK_SIGNER_REPORT
 
           (
             cd "$(dirname "$apk")"
@@ -135,9 +136,24 @@ jobs:
           import hashlib
           import json
           import os
+          import re
           from pathlib import Path
 
           apk = Path("build/app/outputs/flutter-apk/app-release.apk")
+          signer_report = os.environ["APK_SIGNER_REPORT"].splitlines()
+          signer_counts = [line for line in signer_report if line.startswith("Number of signers:")]
+          certificate_digests = [
+              line for line in signer_report
+              if re.match(r"Signer\b.* certificate SHA-256 digest:", line)
+          ]
+          if signer_counts != ["Number of signers: 1"] or len(certificate_digests) != 1:
+              raise SystemExit("Expected exactly one APK signing certificate")
+          signer = re.fullmatch(
+              r"Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]{64})",
+              certificate_digests[0],
+          )
+          if signer is None:
+              raise SystemExit("APK signing certificate SHA-256 is missing or invalid")
           evidence = {
               "schema": "axiom.education.android-release-candidate-evidence.v1",
               "repository": os.environ["GITHUB_REPOSITORY"],
@@ -153,6 +169,7 @@ jobs:
                   "size_bytes": apk.stat().st_size,
                   "build_profile": "release",
                   "signature_verification": "apksigner-verified",
+                  "signing_certificate_sha256": signer.group(1).lower(),
                   "install_verification": "not-run",
                   "upgrade_verification": "not-run",
               },

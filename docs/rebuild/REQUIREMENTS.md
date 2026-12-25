@@ -1,6 +1,6 @@
 # Axiom Education Rebuild Requirements
 
-**Current build:** `0.5.0-dev.0`  
+**Current build:** `0.5.0-rc.1`  
 **Updated:** 2026-08-01
 
 The machine-readable status in `config/capabilities.json` is authoritative. A missing dependency, provider, permission, consent, source, verifier, or model artifact must produce an explicit unavailable or denied result, never synthetic success.

@@ -2,7 +2,7 @@
 
 **Status:** Active foundations-preview implementation contract
 **Course:** Ontario Grade 9 Mathematics, de-streamed (`MTH1W`)  
-**Application version:** `0.5.0-dev.0`  
+**Application version:** `0.5.0-rc.1`  
 **Capability scope:** preliminary local topic grounding, conventional local lessons, and deterministic local practice
 
 > **Source boundary:** The official-source audit found that this preliminary
