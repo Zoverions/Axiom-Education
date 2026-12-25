@@ -117,7 +117,12 @@ next step after this preview. It requires an exact current `main` commit, an
 exact non-development version with a matching changelog heading, and all four
 authorized Android signing inputs. It keeps credentials in runner-temporary
 files, removes them after the build, verifies the signed APK with `apksigner`,
-and uploads only the APK, checksum, and non-secret evidence. Its evidence stays
+and uploads only the APK, checksum, and non-secret evidence. The evidence
+records the APK's observed signing-certificate SHA-256 fingerprint. This
+single-signer workflow rejects ambiguous or rotation-specific certificate
+reports. Match the observed fingerprint against the independently approved
+distribution certificate before treating it as proof of signer identity.
+Its evidence stays
 `release_ready: false` until the exact bytes also pass the separately reviewed
 install, upgrade or rollback, release-publication, and supported-platform gates.
 
